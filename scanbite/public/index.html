@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScanBite Café — QR Table Ordering</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#141210;--panel:#1e1b17;--panel2:#26221c;--ink:#f3ead9;--muted:#b8ab93;--brass:#c9a227;--brass2:#e6c65c;--line:#3a342a;--green:#7fb069;--red:#e07a5f}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}
+header{position:sticky;top:0;z-index:20;background:#100e0c;border-bottom:1px solid var(--brass);display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}
+.brand{font-size:24px;letter-spacing:1px;color:var(--brass2);margin-right:auto}.brand small{display:block;font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+.btn{background:var(--brass);color:#171410;border:0;border-radius:8px;padding:10px 16px;font-weight:bold;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--brass2);border:1px solid var(--brass)}
+.btn.small{padding:6px 10px;font-size:14px}.btn:disabled{opacity:.45;cursor:not-allowed}
+select,input,textarea{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+.hero{padding:44px 16px;text-align:center;background:linear-gradient(rgba(16,14,12,.72),rgba(16,14,12,.88)),url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=80') center/cover}
+.hero h1{font-size:42px;margin:0;color:var(--brass2);font-weight:normal;letter-spacing:1px}.hero p{color:var(--muted);max-width:620px;margin:12px auto 0;line-height:1.6}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tab{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.tab.active{color:#171410;background:var(--brass);border-color:var(--brass);font-weight:bold}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 90px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.toolbar input[type=search]{flex:1;min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card .photo{height:160px;background:linear-gradient(135deg,#3a2f1c,#26221c);position:relative}
+.card .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.card.soldout .photo img{filter:grayscale(1);opacity:.55}
+.tag{position:absolute;top:10px;left:10px;background:var(--brass);color:#171410;font-size:12px;font-weight:bold;padding:3px 9px;border-radius:999px}
+.card .body{padding:14px}.card h3{margin:0 0 6px;font-weight:normal}.card p{color:var(--muted);font-size:14px;line-height:1.5;min-height:42px;margin:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.price{color:var(--brass2);font-size:19px}
+.veg{font-size:12px;color:var(--green)}.nonveg{font-size:12px;color:var(--red)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.panel h2{margin-top:0;color:var(--brass2);font-weight:normal}
+.line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--brass);background:transparent;color:var(--brass2);cursor:pointer}
+form.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}form.grid2 .full{grid-column:1/-1}
+@media(max-width:640px){form.grid2{grid-template-columns:1fr}.hero h1{font-size:32px}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}.stat b{display:block;font-size:26px;color:var(--brass2)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:bold;background:var(--brass);color:#171410}
+.badge.new{background:var(--red);color:#fff}
+.muted{color:var(--muted)} .error{color:var(--red)} .ok{color:var(--green)}
+.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.qrcard{background:#fff;color:#171410;border-radius:14px;padding:18px;text-align:center;border:2px dashed #999}
+.qrcard .qr{display:flex;justify-content:center;margin:10px 0}.qrcard a{color:#7a5c00;word-break:break-all;font-size:12px}
+.hidden{display:none!important}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--brass);color:#171410;padding:12px 20px;border-radius:999px;font-weight:bold;display:none;z-index:50}
+footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid var(--line)}
+@media print{header,nav.tabs,footer,.no-print{display:none!important}body{background:#fff}main{padding:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ScanBite Café<small>Scan · Order · Enjoy</small></div>
+  <label class="muted">Table
+    <select id="tableSelect"></select>
+  </label>
+  <button class="btn ghost" id="adminBtn">Admin</button>
+  <button class="btn" id="cartBtn">Cart (<span id="cartCount">0</span>)</button>
+</header>
+
+<section class="hero">
+  <h1>Fine food, ordered from your table</h1>
+  <p>Scan the QR code on your table, choose your dishes, and place your order. Our kitchen receives it instantly — no waiting for a waiter.</p>
+</section>
+
+<nav class="tabs">
+  <button class="tab active" data-view="menu">Menu</button>
+  <button class="tab" data-view="track">My Order</button>
+  <button class="tab" data-view="admin">Admin Dashboard</button>
+  <button class="tab" data-view="qr">Table QR Codes</button>
+</nav>
+
+<main>
+  <section id="view-menu">
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Search dishes…">
+      <select id="category"><option value="">All categories</option></select>
+      <label class="muted"><input type="checkbox" id="vegOnly"> Veg only</label>
+    </div>
+    <div class="grid" id="menuGrid"></div>
+
+    <div class="panel" id="cartPanel" style="margin-top:22px">
+      <h2>Your Order — Table <span id="cartTable">1</span></h2>
+      <div id="cartLines"><p class="muted">Your cart is empty. Add something delicious from the menu.</p></div>
+      <div id="bill"></div>
+      <form class="grid2" id="checkoutForm" style="margin-top:14px">
+        <input id="custName" placeholder="Your name *" required>
+        <input id="custPhone" placeholder="Phone number *" required inputmode="tel">
+        <input id="custNote" class="full" placeholder="Note for the kitchen (optional) — e.g. less spicy">
+        <button class="btn full" type="submit" id="placeBtn">Place Order</button>
+      </form>
+      <p id="checkoutMsg"></p>
+    </div>
+  </section>
+
+  <section id="view-track" class="hidden">
+    <div class="panel">
+      <h2>Track your order</h2>
+      <form id="trackForm" class="toolbar">
+        <input id="trackCode" placeholder="Order code — e.g. SB-A1B2C3" style="flex:1">
+        <button class="btn" type="submit">Track</button>
+      </form>
+      <div id="trackResult"><p class="muted">Enter the code shown after placing your order.</p></div>
+    </div>
+  </section>
+
+  <section id="view-admin" class="hidden">
+    <div class="panel" id="adminLoginPanel">
+      <h2 id="adminLoginTitle">Staff Login</h2>
+      <p class="muted" id="adminLoginHint">Enter the staff PIN to see incoming orders.</p>
+      <form id="adminForm" class="toolbar">
+        <input id="adminPin" type="password" inputmode="numeric" placeholder="6–8 digit PIN" autocomplete="current-password">
+        <button class="btn" type="submit" id="adminSubmit">Log In</button>
+      </form>
+      <p id="adminMsg"></p>
+    </div>
+
+    <div id="adminDash" class="hidden">
+      <div class="row"><h2 style="color:var(--brass2);font-weight:normal">Admin Dashboard</h2>
+        <span><button class="btn ghost small" id="refreshOrders">Refresh</button>
+        <button class="btn ghost small" id="logoutBtn">Log Out</button></span></div>
+      <p class="muted">New orders appear here automatically every few seconds.</p>
+      <div class="stats" id="stats"></div>
+      <div id="ordersList"></div>
+
+      <div class="panel">
+        <h2>Menu Management</h2>
+        <div id="adminMenu"></div>
+        <h3 style="color:var(--brass2);font-weight:normal">Add a dish</h3>
+        <form class="grid2" id="addItemForm">
+          <input id="newName" placeholder="Dish name *" required>
+          <input id="newPrice" type="number" min="1" placeholder="Price ₹ *" required>
+          <input id="newCategory" placeholder="Category (e.g. Starters)">
+          <input id="newImage" placeholder="Photo URL (optional)">
+          <label class="muted"><input type="checkbox" id="newVeg"> Vegetarian</label>
+          <button class="btn" type="submit">Add Dish</button>
+        </form>
+        <p id="menuMsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-qr" class="hidden">
+    <div class="panel no-print">
+      <h2>Table QR Codes</h2>
+      <p class="muted">These QR codes point to this website (<span id="originText"></span>) with the table number included. Print them and place one on each table.</p>
+      <div class="toolbar">
+        <label class="muted">Number of tables <input id="qrCount" type="number" value="6" min="1" max="50" style="width:80px"></label>
+        <button class="btn" id="genQr">Generate QR Codes</button>
+        <button class="btn ghost" onclick="window.print()">Print</button>
+      </div>
+      <p id="qrMsg"></p>
+    </div>
+    <div class="qrgrid" id="qrGrid"></div>
+  </section>
+</main>
+<footer>ScanBite Café · QR Table Ordering</footer>
+<div id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const rupees = (n) => '₹' + Number(n).toLocaleString('en-IN');
+let menu = [], cart = {}, adminToken = localStorage.getItem('scanbite_token') || '';
+let pinConfigured = true, trackTimer = null, adminTimer = null, knownOrderIds = new Set();
+
+const tableSelect = $('#tableSelect');
+for (let i = 1; i <= 20; i++) tableSelect.innerHTML += `<option value="${i}">Table ${i}</option>`;
+const urlTable = parseInt(new URLSearchParams(location.search).get('table'), 10);
+if (urlTable >= 1 && urlTable <= 20) tableSelect.value = String(urlTable);
+tableSelect.onchange = renderCart;
+
+function show(view) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
+  ['menu','track','admin','qr'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== view));
+  if (view === 'admin') initAdmin();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(t.dataset.view));
+$('#adminBtn').onclick = () => show('admin');
+$('#cartBtn').onclick = () => { show('menu'); $('#cartPanel').scrollIntoView({ behavior: 'smooth' }); };
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2600); }
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (adminToken) headers.Authorization = 'Bearer ' + adminToken;
+  const res = await fetch(path, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+  return data;
+}
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function loadMenu() {
+  const data = await api('/api/menu');
+  menu = data.items;
+  const cats = [...new Set(menu.map(m => m.category))];
+  $('#category').innerHTML = '<option value="">All categories</option>' + cats.map(c => `<option>${esc(c)}</option>`).join('');
+  renderMenu(); renderCart(); renderAdminMenu();
+}
+function renderMenu() {
+  const q = $('#search').value.toLowerCase(), cat = $('#category').value, veg = $('#vegOnly').checked;
+  const items = menu.filter(m => (!cat || m.category === cat) && (!veg || m.veg) &&
+    (m.name + ' ' + m.desc + ' ' + m.category).toLowerCase().includes(q));
+  $('#menuGrid').innerHTML = items.length ? items.map(m => `
+    <article class="card ${m.soldOut ? 'soldout' : ''}">
+      <div class="photo">${m.tag ? `<span class="tag">${esc(m.tag)}</span>` : ''}
+        ${m.image ? `<img src="${esc(m.image)}" alt="${esc(m.name)}" loading="lazy" onerror="this.remove()">` : ''}</div>
+      <div class="body">
+        <h3>${esc(m.name)} <span class="${m.veg ? 'veg' : 'nonveg'}">${m.veg ? '● Veg' : '● Non-veg'}</span></h3>
+        <p>${esc(m.desc)}</p>
+        <div class="row"><span class="price">${rupees(m.price)}</span>
+        ${m.soldOut ? '<span class="badge new">Sold Out</span>' : `<button class="btn small" onclick="addToCart('${m.id}')">Add +</button>`}</div>
+      </div>
+    </article>`).join('') : '<p class="muted">No dishes match your search.</p>';
+}
+['search','category','vegOnly'].forEach(id => $('#' + id).addEventListener('input', renderMenu));
+
+function addToCart(id) { cart[id] = (cart[id] || 0) + 1; renderCart(); toast('Added to cart'); }
+function setQty(id, delta) { cart[id] = (cart[id] || 0) + delta; if (cart[id] <= 0) delete cart[id]; renderCart(); }
+function renderCart() {
+  $('#cartTable').textContent = tableSelect.value;
+  const lines = Object.entries(cart).map(([id, qty]) => ({ item: menu.find(m => m.id === id), qty })).filter(l => l.item);
+  $('#cartCount').textContent = lines.reduce((s, l) => s + l.qty, 0);
+  if (!lines.length) { $('#cartLines').innerHTML = '<p class="muted">Your cart is empty. Add something delicious from the menu.</p>'; $('#bill').innerHTML = ''; return; }
+  $('#cartLines').innerHTML = lines.map(({ item, qty }) => `
+    <div class="line"><span>${esc(item.name)}<br><span class="muted">${rupees(item.price)} each</span></span>
+    <span class="qty"><button onclick="setQty('${item.id}',-1)">−</button> ${qty} <button onclick="setQty('${item.id}',1)">+</button></span>
+    <b>${rupees(item.price * qty)}</b></div>`).join('');
+  const sub = lines.reduce((s, l) => s + l.item.price * l.qty, 0), gst = Math.round(sub * 5) / 100;
+  $('#bill').innerHTML = `<div class="line"><span>Subtotal</span><span>${rupees(sub)}</span></div>
+    <div class="line"><span>GST (5%)</span><span>${rupees(gst)}</span></div>
+    <div class="line"><b>Total</b><b>${rupees(sub + gst)}</b></div>`;
+}
+$('#checkoutForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const msg = $('#checkoutMsg'); msg.textContent = ''; msg.className = '';
+  if (!Object.keys(cart).length) { msg.textContent = 'Your cart is empty.'; msg.className = 'error'; return; }
+  $('#placeBtn').disabled = true;
+  try {
+    const { order } = await api('/api/orders', { method: 'POST', body: JSON.stringify({
+      table: Number(tableSelect.value), name: $('#custName').value, phone: $('#custPhone').value,
+      note: $('#custNote').value, items: Object.entries(cart).map(([id, qty]) => ({ id, qty })),
+    })});
+    cart = {}; renderCart();
+    localStorage.setItem('scanbite_last_order', order.code);
+    msg.innerHTML = `<span class="ok">Order placed! Your code is <b>${esc(order.code)}</b> — Table ${order.table}, total ${rupees(order.total)}.</span>`;
+    $('#trackCode').value = order.code; show('track'); trackOrder(order.code);
+  } catch (err) { msg.textContent = err.message; msg.className = 'error'; }
+  $('#placeBtn').disabled = false;
+};
+
+async function trackOrder(code) {
+  try {
+    const { order } = await api('/api/orders/' + encodeURIComponent(code));
+    $('#trackResult').innerHTML = orderHtml(order);
+    clearInterval(trackTimer);
+    if (order.status !== 'Completed') trackTimer = setInterval(() => trackOrder(code), 5000);
+  } catch (err) { $('#trackResult').innerHTML = `<p class="error">${esc(err.message)}</p>`; }
+}
+function orderHtml(o) {
+  const steps = ['Pending','Preparing','Ready','Completed'];
+  return `<div class="panel"><div class="row"><b>${esc(o.code)}</b><span class="badge">${esc(o.status)}</span></div>
+    <p class="muted">Table ${o.table} · ${esc(o.name)} · ${esc(o.phone)} · ${new Date(o.createdAt).toLocaleString('en-IN')}</p>
+    ${o.items.map(i => `<div class="line"><span>${esc(i.name)} × ${i.qty}</span><span>${rupees(i.lineTotal)}</span></div>`).join('')}
+    <div class="line"><span>GST</span><span>${rupees(o.gst)}</span></div>
+    <div class="line"><b>Total</b><b>${rupees(o.total)}</b></div>
+    <p>${steps.map(s => steps.indexOf(s) <= steps.indexOf(o.status) ? `<span class="badge">${s}</span>` : `<span class="muted">${s}</span>`).join(' → ')}</p></div>`;
+}
+$('#trackForm').onsubmit = (e) => { e.preventDefault(); trackOrder($('#trackCode').value.trim()); };
+const lastOrder = localStorage.getItem('scanbite_last_order');
+if (lastOrder) $('#trackCode').value = lastOrder;
+
+async function initAdmin() {
+  try {
+    const s = await api('/api/admin/status');
+    pinConfigured = s.pinConfigured;
+    if (!pinConfigured) {
+      $('#adminLoginTitle').textContent = 'Set Staff PIN';
+      $('#adminLoginHint').textContent = 'First-time setup: create a 6–8 digit PIN. Hotel staff will use it to log in and see orders.';
+      $('#adminSubmit').textContent = 'Set PIN & Open Admin';
+    }
+    if (s.authenticated || adminToken) { try { await loadOrders(); return showDash(true); } catch { } }
+    showDash(false);
+  } catch { showDash(false); }
+}
+function showDash(on) {
+  $('#adminDash').classList.toggle('hidden', !on);
+  $('#adminLoginPanel').classList.toggle('hidden', on);
+  clearInterval(adminTimer);
+  if (on) adminTimer = setInterval(() => loadOrders().catch(() => {}), 4000);
+}
+$('#adminForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const msg = $('#adminMsg'); msg.textContent = '';
+  try {
+    const data = await api(pinConfigured ? '/api/admin/login' : '/api/admin/setup',
+      { method: 'POST', body: JSON.stringify({ pin: $('#adminPin').value.trim() }) });
+    adminToken = data.token; localStorage.setItem('scanbite_token', adminToken);
+    pinConfigured = true; $('#adminPin').value = '';
+    await loadOrders(); showDash(true); toast('Welcome, staff');
+  } catch (err) { msg.textContent = err.message; msg.className = 'error'; }
+};
+$('#logoutBtn').onclick = async () => {
+  await api('/api/admin/logout', { method: 'POST' }).catch(() => {});
+  adminToken = ''; localStorage.removeItem('scanbite_token'); showDash(false);
+};
+$('#refreshOrders').onclick = () => loadOrders();
+
+async function loadOrders() {
+  const { orders } = await api('/api/admin/orders');
+  const today = new Date().toDateString();
+  const todays = orders.filter(o => new Date(o.createdAt).toDateString() === today);
+  $('#stats').innerHTML = `
+    <div class="stat"><b>${todays.length}</b>Orders today</div>
+    <div class="stat"><b>${rupees(todays.reduce((s, o) => s + o.total, 0))}</b>Sales today</div>
+    <div class="stat"><b>${orders.filter(o => o.status === 'Pending').length}</b>Waiting (Pending)</div>
+    <div class="stat"><b>${orders.length}</b>Total orders</div>`;
+  const fresh = orders.filter(o => o.status === 'Pending' && !knownOrderIds.has(o.id));
+  if (knownOrderIds.size && fresh.length) toast('🔔 New order from Table ' + fresh[0].table);
+  orders.forEach(o => knownOrderIds.add(o.id));
+  $('#ordersList').innerHTML = orders.length ? orders.map(o => `
+    <div class="panel">
+      <div class="row"><b>Table ${o.table} · ${esc(o.code)}</b>
+        <span>${o.status === 'Pending' ? '<span class="badge new">NEW</span> ' : ''}<span class="badge">${esc(o.status)}</span></span></div>
+      <p class="muted">${esc(o.name)} · ${esc(o.phone)} · ${new Date(o.createdAt).toLocaleString('en-IN')}${o.note ? ' · Note: ' + esc(o.note) : ''}</p>
+      ${o.items.map(i => `<div class="line"><span>${esc(i.name)} × ${i.qty}</span><span>${rupees(i.lineTotal)}</span></div>`).join('')}
+      <div class="line"><b>Total (incl. GST)</b><b>${rupees(o.total)}</b></div>
+      <div class="toolbar" style="margin-top:10px">
+        ${['Pending','Preparing','Ready','Completed'].map(s =>
+          `<button class="btn small ${s === o.status ? '' : 'ghost'}" onclick="setStatus('${o.id}','${s}')">${s}</button>`).join('')}
+      </div>
+    </div>`).join('') : '<p class="muted">No orders yet. When a customer scans a table QR and orders, it will appear here.</p>';
+}
+async function setStatus(id, status) {
+  try { await api('/api/admin/orders/' + id, { method: 'PATCH', body: JSON.stringify({ status }) }); await loadOrders(); }
+  catch (err) { toast(err.message); }
+}
+function renderAdminMenu() {
+  $('#adminMenu').innerHTML = menu.map(m => `
+    <div class="line"><span>${esc(m.name)}<br><span class="muted">${esc(m.category)}${m.soldOut ? ' · Sold out' : ''}</span></span>
+    <span><input type="number" min="1" value="${m.price}" id="price-${m.id}" style="width:90px">
+    <button class="btn small ghost" onclick="savePrice('${m.id}')">Save ₹</button>
+    <button class="btn small ghost" onclick="toggleSoldOut('${m.id}',${!m.soldOut})">${m.soldOut ? 'Mark Available' : 'Mark Sold Out'}</button></span></div>`).join('');
+}
+async function savePrice(id) {
+  try { await api('/api/admin/menu/' + id, { method: 'PATCH', body: JSON.stringify({ price: Number($('#price-' + id).value) }) });
+    await loadMenu(); toast('Price updated'); } catch (err) { toast(err.message); }
+}
+async function toggleSoldOut(id, soldOut) {
+  try { await api('/api/admin/menu/' + id, { method: 'PATCH', body: JSON.stringify({ soldOut }) });
+    await loadMenu(); } catch (err) { toast(err.message); }
+}
+$('#addItemForm').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api('/api/admin/menu', { method: 'POST', body: JSON.stringify({
+      name: $('#newName').value, price: Number($('#newPrice').value), category: $('#newCategory').value,
+      image: $('#newImage').value, veg: $('#newVeg').checked }) });
+    e.target.reset(); await loadMenu(); $('#menuMsg').innerHTML = '<span class="ok">Dish added.</span>';
+  } catch (err) { $('#menuMsg').textContent = err.message; $('#menuMsg').className = 'error'; }
+};
+
+$('#originText').textContent = location.origin;
+$('#genQr').onclick = () => {
+  const n = Math.min(50, Math.max(1, parseInt($('#qrCount').value, 10) || 6));
+  const grid = $('#qrGrid'); grid.innerHTML = ''; $('#qrMsg').textContent = '';
+  for (let t = 1; t <= n; t++) {
+    const url = `${location.origin}/?table=${t}`;
+    const card = document.createElement('div'); card.className = 'qrcard';
+    card.innerHTML = `<h3>ScanBite Café</h3><p><b>Table ${t}</b></p><p>Scan to view menu &amp; order</p><div class="qr"></div><a href="${url}">${url}</a>`;
+    grid.appendChild(card);
+    if (window.QRCode) new QRCode(card.querySelector('.qr'), { text: url, width: 160, height: 160 });
+    else $('#qrMsg').innerHTML = '<span class="error">QR library could not load (no internet?). Use the links below each card with any free QR generator.</span>';
+  }
+};
+
+loadMenu().catch(err => { $('#menuGrid').innerHTML = `<p class="error">${esc(err.message)}</p>`; });
+</script>
+</body>
+</html>
