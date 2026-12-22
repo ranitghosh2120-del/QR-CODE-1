@@ -1,13 +1,13 @@
 {
-  "description": "ScanBite Caf\u00e9 \u2014 QR code table ordering website with staff Admin dashboard",
+  "description": "Canteen Queue Killer \u2014 students pre-order canteen food with a pickup time, canteen staff see a live order list (Admin PIN)",
   "engines": {
     "node": "20.x"
   },
   "license": "MIT",
   "main": "server.js",
-  "name": "scanbite-cafe",
+  "name": "canteen-queue-killer",
   "scripts": {
     "start": "node server.js"
   },
-  "version": "1.0.1"
+  "version": "2.0.0"
 }

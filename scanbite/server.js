@@ -1,5 +1,5 @@
 'use strict';
-/* ScanBite Café — QR table ordering. Node >=18, zero dependencies. */
+/* Canteen Queue Killer — college canteen pre-order with pickup time. Node 20, zero dependencies. */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -10,7 +10,9 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'data.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const GST_RATE = 0.05;
-const STATUSES = ['Pending', 'Preparing', 'Ready', 'Completed'];
+const STATUSES = ['Pending', 'Preparing', 'Ready', 'Collected'];
+/* Pickup slots: every 10 minutes, 08:00-18:00 canteen hours. */
+function validPickupTime(v){const m=/^(\d{2}):(00|10|20|30|40|50)$/.exec(String(v||''));if(!m)return false;const mins=Number(m[1])*60+Number(m[2]);return mins>=8*60&&mins<=18*60;}
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
 
 const img = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=80`;
@@ -37,9 +39,11 @@ function loadDb() {
     try { db = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); } catch { db = null; }
   }
   if (!db || !Array.isArray(db.menu) || !Array.isArray(db.orders)) {
-    db = { menu: SEED_MENU, orders: [], pin: null, seq: 1000 };
+    db = { menu: SEED_MENU, orders: [], pin: null, seq: 1000, tokenSeq: 100 };
     saveDb();
   }
+  if (!Number.isInteger(db.seq)) db.seq = 1000;
+  if (!Number.isInteger(db.tokenSeq)) db.tokenSeq = 100;
 }
 function saveDb() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -123,14 +127,19 @@ function publicOrder(o) { return o; }
 async function api(req, res, url) {
   const p = url.pathname;
 
-  if (req.method === 'GET' && p === '/api/health') return sendJson(res, 200, { ok: true, service: 'scanbite' });
+  if (req.method === 'GET' && p === '/api/health') return sendJson(res, 200, { ok: true, service: 'canteen-queue-killer' });
   if (req.method === 'GET' && p === '/api/menu') return sendJson(res, 200, { items: db.menu });
   if (req.method === 'GET' && p === '/api/admin/status') return sendJson(res, 200, { pinConfigured: pinConfigured(), authenticated: isAuthed(req) });
 
   if (req.method === 'POST' && p === '/api/orders') {
     const b = await readBody(req);
-    const table = parseInt(b.table, 10);
-    if (!Number.isInteger(table) || table < 1 || table > 50) return fail(res, 400, 'Please select a valid table number (1-50).');
+    let table = null;
+    if (b.table !== undefined && b.table !== null && b.table !== '') {
+      table = parseInt(b.table, 10);
+      if (!Number.isInteger(table) || table < 1 || table > 50) return fail(res, 400, 'Please select a valid table number (1-50).');
+    }
+    const pickupTime = String(b.pickupTime || '').trim();
+    if (!validPickupTime(pickupTime)) return fail(res, 400, 'Please choose a valid pickup time slot (every 10 minutes, 8:00 AM to 6:00 PM).');
     const name = String(b.name || '').trim();
     if (name.length < 2 || name.length > 60) return fail(res, 400, 'Please enter your name.');
     const phone = String(b.phone || '').trim();
@@ -148,9 +157,12 @@ async function api(req, res, url) {
     const subtotal = money(items.reduce((s, i) => s + i.lineTotal, 0));
     const gst = money(subtotal * GST_RATE);
     db.seq += 1;
+    db.tokenSeq += 1;
+    const token = 'Q-' + db.tokenSeq;
     const code = 'SB-' + crypto.randomBytes(3).toString('hex').toUpperCase();
     const order = {
-      id: 'ord-' + db.seq, code, table, name, phone,
+      id: 'ord-' + db.seq, code, token, table, pickupTime, name, phone,
+      classRoll: String(b.classRoll || '').trim().slice(0, 60),
       note: String(b.note || '').slice(0, 200),
       items, subtotal, gst, total: money(subtotal + gst),
       status: 'Pending', createdAt: new Date().toISOString(),
@@ -201,12 +213,13 @@ async function api(req, res, url) {
     if (!isAuthed(req)) return fail(res, 401, 'Please log in as admin.');
 
     if (req.method === 'GET' && p === '/api/admin/orders') {
-      const orders = [...db.orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      const orders = [...db.orders].sort((a, b) => String(a.pickupTime || '99:99').localeCompare(String(b.pickupTime || '99:99')) || String(a.createdAt).localeCompare(String(b.createdAt)));
       return sendJson(res, 200, { orders });
     }
     const orderMatch = p.match(/^\/api\/admin\/orders\/([A-Za-z0-9-]+)$/);
     if (req.method === 'PATCH' && orderMatch) {
       const b = await readBody(req);
+      if (b.status === 'Completed') b.status = 'Collected';
       if (!STATUSES.includes(b.status)) return fail(res, 400, 'Invalid status.');
       const order = db.orders.find((o) => o.id === orderMatch[1]);
       if (!order) return fail(res, 404, 'Order not found.');
@@ -306,4 +319,4 @@ const server = http.createServer(async (req, res) => {
 server.on('clientError', (err, socket) => {
   try { socket.end('HTTP/1.1 400 Bad Request\r\n\r\n'); } catch { /* ignore */ }
 });
-server.listen(PORT, () => console.log(`ScanBite Café running at http://localhost:${PORT}  (data: ${DATA_FILE})`));
+server.listen(PORT, () => console.log(`Canteen Queue Killer running at http://localhost:${PORT}  (data: ${DATA_FILE})`));
