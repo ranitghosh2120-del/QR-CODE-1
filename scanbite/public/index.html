@@ -3,74 +3,89 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ScanBite Café — QR Table Ordering</title>
+<title>Canteen Queue Killer — Order Ahead, Skip the Line</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--bg:#141210;--panel:#1e1b17;--panel2:#26221c;--ink:#f3ead9;--muted:#b8ab93;--brass:#c9a227;--brass2:#e6c65c;--line:#3a342a;--green:#7fb069;--red:#e07a5f}
-*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--bg);color:var(--ink)}
+:root{--bg:#fff8ec;--panel:#ffffff;--panel2:#fff3d6;--ink:#263238;--muted:#6b7a72;--green:#16a34a;--green2:#22c55e;--tomato:#ff5a3c;--orange:#ff9f1c;--line:#f0dfc0;--red:#e63946}
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
 button,input,select,textarea{font:inherit}
-header{position:sticky;top:0;z-index:20;background:#100e0c;border-bottom:1px solid var(--brass);display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}
-.brand{font-size:24px;letter-spacing:1px;color:var(--brass2);margin-right:auto}.brand small{display:block;font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
-.btn{background:var(--brass);color:#171410;border:0;border-radius:8px;padding:10px 16px;font-weight:bold;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--brass2);border:1px solid var(--brass)}
-.btn.small{padding:6px 10px;font-size:14px}.btn:disabled{opacity:.45;cursor:not-allowed}
-select,input,textarea{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
-.hero{padding:44px 16px;text-align:center;background:linear-gradient(rgba(16,14,12,.72),rgba(16,14,12,.88)),url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=80') center/cover}
-.hero h1{font-size:42px;margin:0;color:var(--brass2);font-weight:normal;letter-spacing:1px}.hero p{color:var(--muted);max-width:620px;margin:12px auto 0;line-height:1.6}
-nav.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px;background:var(--panel);border-bottom:1px solid var(--line)}
-.tab{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
-.tab.active{color:#171410;background:var(--brass);border-color:var(--brass);font-weight:bold}
+header{position:sticky;top:0;z-index:20;background:#fffdf7;border-bottom:3px solid var(--green2);display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.brand{font-size:25px;font-weight:800;color:var(--green);margin-right:auto}.brand span{color:var(--tomato)}
+.brand small{display:block;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.btn{background:var(--tomato);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #d63c22}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.ghost{background:#fff;color:var(--green);border:2px solid var(--green);box-shadow:none}
+.btn.small{padding:6px 12px;font-size:14px}.btn:disabled{opacity:.45;cursor:not-allowed}
+select,input,textarea{background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:10px}
+select:focus,input:focus{outline:2px solid var(--green2);border-color:var(--green2)}
+.hero{padding:46px 16px 40px;text-align:center;background:radial-gradient(circle at 15% 20%,#ffe29a 0 90px,transparent 91px),radial-gradient(circle at 88% 15%,#ffd6cc 0 110px,transparent 111px),linear-gradient(135deg,#e8fbe9,#fff3d6 55%,#ffe9e2)}
+.hero .pill{display:inline-block;background:var(--green);color:#fff;font-weight:800;padding:6px 16px;border-radius:999px;font-size:13px;letter-spacing:1px}
+.hero h1{font-size:46px;margin:14px 0 6px;color:#1b4332;line-height:1.1}.hero h1 span{color:var(--tomato)}
+.hero p{color:#4a5d53;max-width:640px;margin:10px auto 0;line-height:1.65;font-size:17px}
+.steps{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.step{background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px 18px;max-width:230px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.step b{display:block;color:var(--green);margin-bottom:4px}.step span{color:var(--muted);font-size:14px;line-height:1.45}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px;background:#fffdf7;border-bottom:2px solid var(--line)}
+.tab{background:#fff;color:var(--muted);border:2px solid var(--line);border-radius:999px;padding:8px 18px;cursor:pointer;font-weight:700}
+.tab.active{color:#fff;background:var(--green);border-color:var(--green)}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 90px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.toolbar input[type=search]{flex:1;min-width:180px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.card .photo{height:160px;background:linear-gradient(135deg,#3a2f1c,#26221c);position:relative}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}.toolbar input[type=search]{flex:1;min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.card .photo{height:165px;background:linear-gradient(135deg,#ffe29a,#ffc9b8);position:relative}
 .card .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .card.soldout .photo img{filter:grayscale(1);opacity:.55}
-.tag{position:absolute;top:10px;left:10px;background:var(--brass);color:#171410;font-size:12px;font-weight:bold;padding:3px 9px;border-radius:999px}
-.card .body{padding:14px}.card h3{margin:0 0 6px;font-weight:normal}.card p{color:var(--muted);font-size:14px;line-height:1.5;min-height:42px;margin:0}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.price{color:var(--brass2);font-size:19px}
-.veg{font-size:12px;color:var(--green)}.nonveg{font-size:12px;color:var(--red)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-.panel h2{margin-top:0;color:var(--brass2);font-weight:normal}
-.line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
-.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--brass);background:transparent;color:var(--brass2);cursor:pointer}
+.tag{position:absolute;top:10px;left:10px;background:var(--orange);color:#fff;font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px}
+.card .body{padding:15px}.card h3{margin:0 0 6px}.card p{color:var(--muted);font-size:14px;line-height:1.5;min-height:42px;margin:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.price{color:var(--tomato);font-size:20px;font-weight:800}
+.veg{font-size:12px;color:var(--green);font-weight:700}.nonveg{font-size:12px;color:var(--red);font-weight:700}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:20px;margin-bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.panel h2{margin-top:0;color:#1b4332}
+.line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.qty button{width:30px;height:30px;border-radius:50%;border:2px solid var(--green);background:#fff;color:var(--green);cursor:pointer;font-weight:800}
 form.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}form.grid2 .full{grid-column:1/-1}
-@media(max-width:640px){form.grid2{grid-template-columns:1fr}.hero h1{font-size:32px}}
+label.field{display:block;font-weight:700;font-size:14px}label.field select,label.field input{width:100%;margin-top:6px}
+@media(max-width:640px){form.grid2{grid-template-columns:1fr}.hero h1{font-size:34px}}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}.stat b{display:block;font-size:26px;color:var(--brass2)}
-.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:bold;background:var(--brass);color:#171410}
-.badge.new{background:var(--red);color:#fff}
-.muted{color:var(--muted)} .error{color:var(--red)} .ok{color:var(--green)}
+.stat{background:#e8fbe9;border:2px solid #b7e4c7;border-radius:20px;padding:14px;text-align:center}.stat b{display:block;font-size:26px;color:var(--green)}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;background:var(--green);color:#fff}
+.badge.new{background:var(--red);color:#fff}.badge.token{background:var(--orange);font-size:15px;padding:6px 16px}
+.muted{color:var(--muted)} .error{color:var(--red);font-weight:700} .ok{color:var(--green);font-weight:700}
 .qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-.qrcard{background:#fff;color:#171410;border-radius:14px;padding:18px;text-align:center;border:2px dashed #999}
-.qrcard .qr{display:flex;justify-content:center;margin:10px 0}.qrcard a{color:#7a5c00;word-break:break-all;font-size:12px}
+.qrcard{background:#fff;color:var(--ink);border-radius:24px;padding:18px;text-align:center;border:3px dashed var(--orange)}
+.qrcard .qr{display:flex;justify-content:center;margin:10px 0}.qrcard a{color:var(--green);word-break:break-all;font-size:12px}
 .hidden{display:none!important}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--brass);color:#171410;padding:12px 20px;border-radius:999px;font-weight:bold;display:none;z-index:50}
-footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid var(--line)}
-@media print{header,nav.tabs,footer,.no-print{display:none!important}body{background:#fff}main{padding:0}}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 22px;border-radius:999px;font-weight:800;display:none;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+footer{text-align:center;color:var(--muted);padding:24px;border-top:2px solid var(--line);background:#fffdf7}
+@media print{header,nav.tabs,footer,.no-print,.hero{display:none!important}body{background:#fff}main{padding:0}}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">ScanBite Café<small>Scan · Order · Enjoy</small></div>
-  <label class="muted">Table
-    <select id="tableSelect"></select>
+  <div class="brand">Canteen <span>Queue Killer</span><small>Order ahead · Skip the line</small></div>
+  <label class="muted">Pickup
+    <select id="pickupSelect" aria-label="Pickup time"></select>
   </label>
   <button class="btn ghost" id="adminBtn">Admin</button>
   <button class="btn" id="cartBtn">Cart (<span id="cartCount">0</span>)</button>
 </header>
 
 <section class="hero">
-  <h1>Fine food, ordered from your table</h1>
-  <p>Scan the QR code on your table, choose your dishes, and place your order. Our kitchen receives it instantly — no waiting for a waiter.</p>
+  <span class="pill">COLLEGE CANTEEN PRE-ORDER</span>
+  <h1>Order before break.<br><span>Skip the canteen queue.</span></h1>
+  <p>Students waste break time standing in canteen lines. Pick your food, choose a pickup time, get your token number — and just collect your order when it is ready.</p>
+  <div class="steps">
+    <div class="step"><b>1. Pick your food</b><span>Choose from the canteen menu below.</span></div>
+    <div class="step"><b>2. Choose pickup time</b><span>Tell us when your break starts.</span></div>
+    <div class="step"><b>3. Collect with token</b><span>Show your token number. No queue!</span></div>
+  </div>
 </section>
 
 <nav class="tabs">
   <button class="tab active" data-view="menu">Menu</button>
   <button class="tab" data-view="track">My Order</button>
   <button class="tab" data-view="admin">Admin Dashboard</button>
-  <button class="tab" data-view="qr">Table QR Codes</button>
+  <button class="tab" data-view="qr">Canteen QR Codes</button>
 </nav>
 
 <main>
@@ -83,13 +98,17 @@ footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid va
     <div class="grid" id="menuGrid"></div>
 
     <div class="panel" id="cartPanel" style="margin-top:22px">
-      <h2>Your Order — Table <span id="cartTable">1</span></h2>
+      <h2>Your Order — Pickup at <span id="cartPickup">—</span></h2>
       <div id="cartLines"><p class="muted">Your cart is empty. Add something delicious from the menu.</p></div>
       <div id="bill"></div>
       <form class="grid2" id="checkoutForm" style="margin-top:14px">
         <input id="custName" placeholder="Your name *" required>
         <input id="custPhone" placeholder="Phone number *" required inputmode="tel">
-        <input id="custNote" class="full" placeholder="Note for the kitchen (optional) — e.g. less spicy">
+        <input id="custClass" placeholder="Class / Roll no. (optional) — e.g. BCA 2nd Year, Roll 21">
+        <label class="field">Pickup time *
+          <select id="pickupSelect2" aria-label="Pickup time"></select>
+        </label>
+        <input id="custNote" class="full" placeholder="Note for the canteen (optional) — e.g. less spicy">
         <button class="btn full" type="submit" id="placeBtn">Place Order</button>
       </form>
       <p id="checkoutMsg"></p>
@@ -119,17 +138,17 @@ footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid va
     </div>
 
     <div id="adminDash" class="hidden">
-      <div class="row"><h2 style="color:var(--brass2);font-weight:normal">Admin Dashboard</h2>
+      <div class="row"><h2 style="color:#1b4332">Canteen Live Orders</h2>
         <span><button class="btn ghost small" id="refreshOrders">Refresh</button>
         <button class="btn ghost small" id="logoutBtn">Log Out</button></span></div>
-      <p class="muted">New orders appear here automatically every few seconds.</p>
+      <p class="muted">Live order list for canteen staff — sorted by pickup time. New orders appear automatically every few seconds.</p>
       <div class="stats" id="stats"></div>
       <div id="ordersList"></div>
 
       <div class="panel">
         <h2>Menu Management</h2>
         <div id="adminMenu"></div>
-        <h3 style="color:var(--brass2);font-weight:normal">Add a dish</h3>
+        <h3>Add a dish</h3>
         <form class="grid2" id="addItemForm">
           <input id="newName" placeholder="Dish name *" required>
           <input id="newPrice" type="number" min="1" placeholder="Price ₹ *" required>
@@ -145,10 +164,10 @@ footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid va
 
   <section id="view-qr" class="hidden">
     <div class="panel no-print">
-      <h2>Table QR Codes</h2>
-      <p class="muted">These QR codes point to this website (<span id="originText"></span>) with the table number included. Print them and place one on each table.</p>
+      <h2>Canteen QR Codes</h2>
+      <p class="muted">Print these QR codes and paste them in classrooms and near the canteen (<span id="originText"></span>). Students scan, order ahead, and pick a pickup time.</p>
       <div class="toolbar">
-        <label class="muted">Number of tables <input id="qrCount" type="number" value="6" min="1" max="50" style="width:80px"></label>
+        <label class="muted">Number of QR posters <input id="qrCount" type="number" value="6" min="1" max="50" style="width:80px"></label>
         <button class="btn" id="genQr">Generate QR Codes</button>
         <button class="btn ghost" onclick="window.print()">Print</button>
       </div>
@@ -157,7 +176,7 @@ footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid va
     <div class="qrgrid" id="qrGrid"></div>
   </section>
 </main>
-<footer>ScanBite Café · QR Table Ordering</footer>
+<footer>Canteen Queue Killer · Order ahead, skip the line · A ScanBite college project</footer>
 <div id="toast"></div>
 
 <script>
@@ -166,11 +185,17 @@ const rupees = (n) => '₹' + Number(n).toLocaleString('en-IN');
 let menu = [], cart = {}, adminToken = localStorage.getItem('scanbite_token') || '';
 let pinConfigured = true, trackTimer = null, adminTimer = null, knownOrderIds = new Set();
 
-const tableSelect = $('#tableSelect');
-for (let i = 1; i <= 20; i++) tableSelect.innerHTML += `<option value="${i}">Table ${i}</option>`;
 const urlTable = parseInt(new URLSearchParams(location.search).get('table'), 10);
-if (urlTable >= 1 && urlTable <= 20) tableSelect.value = String(urlTable);
-tableSelect.onchange = renderCart;
+/* Pickup slots: every 10 minutes, 8:00 AM - 6:00 PM. Default = next slot at least 15 min from now. */
+function fmtTime(v){const[h,m]=v.split(':').map(Number);const ap=h>=12?'PM':'AM';return ((h+11)%12)+1+':'+String(m).padStart(2,'0')+' '+ap;}
+const pickupSlots=[];
+for(let mins=8*60;mins<=18*60;mins+=10){pickupSlots.push(String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0'));}
+const now=new Date();const nextMins=Math.min(18*60,Math.max(8*60,Math.ceil((now.getHours()*60+now.getMinutes()+15)/10)*10));
+const defaultSlot=String(Math.floor(nextMins/60)).padStart(2,'0')+':'+String(nextMins%60).padStart(2,'0');
+const pickupSelect=$('#pickupSelect'), pickupSelect2=$('#pickupSelect2');
+[pickupSelect,pickupSelect2].forEach(sel=>{sel.innerHTML=pickupSlots.map(v=>`<option value="${v}">${fmtTime(v)}</option>`).join('');sel.value=defaultSlot;});
+pickupSelect.onchange=()=>{pickupSelect2.value=pickupSelect.value;renderCart();};
+pickupSelect2.onchange=()=>{pickupSelect.value=pickupSelect2.value;renderCart();};
 
 function show(view) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
@@ -221,7 +246,7 @@ function renderMenu() {
 function addToCart(id) { cart[id] = (cart[id] || 0) + 1; renderCart(); toast('Added to cart'); }
 function setQty(id, delta) { cart[id] = (cart[id] || 0) + delta; if (cart[id] <= 0) delete cart[id]; renderCart(); }
 function renderCart() {
-  $('#cartTable').textContent = tableSelect.value;
+  $('#cartPickup').textContent = fmtTime(pickupSelect.value);
   const lines = Object.entries(cart).map(([id, qty]) => ({ item: menu.find(m => m.id === id), qty })).filter(l => l.item);
   $('#cartCount').textContent = lines.reduce((s, l) => s + l.qty, 0);
   if (!lines.length) { $('#cartLines').innerHTML = '<p class="muted">Your cart is empty. Add something delicious from the menu.</p>'; $('#bill').innerHTML = ''; return; }
@@ -241,12 +266,14 @@ $('#checkoutForm').onsubmit = async (e) => {
   $('#placeBtn').disabled = true;
   try {
     const { order } = await api('/api/orders', { method: 'POST', body: JSON.stringify({
-      table: Number(tableSelect.value), name: $('#custName').value, phone: $('#custPhone').value,
+      table: (urlTable >= 1 && urlTable <= 50) ? urlTable : null,
+      pickupTime: pickupSelect.value, name: $('#custName').value, phone: $('#custPhone').value,
+      classRoll: $('#custClass').value,
       note: $('#custNote').value, items: Object.entries(cart).map(([id, qty]) => ({ id, qty })),
     })});
     cart = {}; renderCart();
     localStorage.setItem('scanbite_last_order', order.code);
-    msg.innerHTML = `<span class="ok">Order placed! Your code is <b>${esc(order.code)}</b> — Table ${order.table}, total ${rupees(order.total)}.</span>`;
+    msg.innerHTML = `<span class="ok">Order placed! Your token is <b>${esc(order.token || '')}</b>, pickup at <b>${fmtTime(order.pickupTime)}</b>, total ${rupees(order.total)}. Order code: ${esc(order.code)}</span>`;
     $('#trackCode').value = order.code; show('track'); trackOrder(order.code);
   } catch (err) { msg.textContent = err.message; msg.className = 'error'; }
   $('#placeBtn').disabled = false;
@@ -257,17 +284,18 @@ async function trackOrder(code) {
     const { order } = await api('/api/orders/' + encodeURIComponent(code));
     $('#trackResult').innerHTML = orderHtml(order);
     clearInterval(trackTimer);
-    if (order.status !== 'Completed') trackTimer = setInterval(() => trackOrder(code), 5000);
+    if (order.status !== 'Collected' && order.status !== 'Completed') trackTimer = setInterval(() => trackOrder(code), 5000);
   } catch (err) { $('#trackResult').innerHTML = `<p class="error">${esc(err.message)}</p>`; }
 }
 function orderHtml(o) {
-  const steps = ['Pending','Preparing','Ready','Completed'];
-  return `<div class="panel"><div class="row"><b>${esc(o.code)}</b><span class="badge">${esc(o.status)}</span></div>
-    <p class="muted">Table ${o.table} · ${esc(o.name)} · ${esc(o.phone)} · ${new Date(o.createdAt).toLocaleString('en-IN')}</p>
+  const steps = ['Pending','Preparing','Ready','Collected'];
+  const status = o.status === 'Completed' ? 'Collected' : o.status;
+  return `<div class="panel"><div class="row"><span class="badge token">Token ${esc(o.token || '—')}</span><span class="badge">${esc(status)}</span></div>
+    <p class="muted"><b>Pickup: ${o.pickupTime ? fmtTime(o.pickupTime) : '—'}</b> · ${esc(o.name)}${o.classRoll ? ' · ' + esc(o.classRoll) : ''} · ${esc(o.phone)} · Code ${esc(o.code)} · ${new Date(o.createdAt).toLocaleString('en-IN')}</p>
     ${o.items.map(i => `<div class="line"><span>${esc(i.name)} × ${i.qty}</span><span>${rupees(i.lineTotal)}</span></div>`).join('')}
     <div class="line"><span>GST</span><span>${rupees(o.gst)}</span></div>
     <div class="line"><b>Total</b><b>${rupees(o.total)}</b></div>
-    <p>${steps.map(s => steps.indexOf(s) <= steps.indexOf(o.status) ? `<span class="badge">${s}</span>` : `<span class="muted">${s}</span>`).join(' → ')}</p></div>`;
+    <p>${steps.map(s => steps.indexOf(s) <= steps.indexOf(status) ? `<span class="badge">${s}</span>` : `<span class="muted">${s}</span>`).join(' → ')}</p></div>`;
 }
 $('#trackForm').onsubmit = (e) => { e.preventDefault(); trackOrder($('#trackCode').value.trim()); };
 const lastOrder = localStorage.getItem('scanbite_last_order');
@@ -279,7 +307,7 @@ async function initAdmin() {
     pinConfigured = s.pinConfigured;
     if (!pinConfigured) {
       $('#adminLoginTitle').textContent = 'Set Staff PIN';
-      $('#adminLoginHint').textContent = 'First-time setup: create a 6–8 digit PIN. Hotel staff will use it to log in and see orders.';
+      $('#adminLoginHint').textContent = 'First-time setup: create a 6–8 digit PIN. Canteen staff will use it to log in and see the live order list.';
       $('#adminSubmit').textContent = 'Set PIN & Open Admin';
     }
     if (s.authenticated || adminToken) { try { await loadOrders(); return showDash(true); } catch { } }
@@ -319,20 +347,20 @@ async function loadOrders() {
     <div class="stat"><b>${orders.filter(o => o.status === 'Pending').length}</b>Waiting (Pending)</div>
     <div class="stat"><b>${orders.length}</b>Total orders</div>`;
   const fresh = orders.filter(o => o.status === 'Pending' && !knownOrderIds.has(o.id));
-  if (knownOrderIds.size && fresh.length) toast('🔔 New order from Table ' + fresh[0].table);
+  if (knownOrderIds.size && fresh.length) toast('🔔 New order ' + (fresh[0].token || '') + ' for pickup ' + (fresh[0].pickupTime ? fmtTime(fresh[0].pickupTime) : ''));
   orders.forEach(o => knownOrderIds.add(o.id));
   $('#ordersList').innerHTML = orders.length ? orders.map(o => `
     <div class="panel">
-      <div class="row"><b>Table ${o.table} · ${esc(o.code)}</b>
-        <span>${o.status === 'Pending' ? '<span class="badge new">NEW</span> ' : ''}<span class="badge">${esc(o.status)}</span></span></div>
-      <p class="muted">${esc(o.name)} · ${esc(o.phone)} · ${new Date(o.createdAt).toLocaleString('en-IN')}${o.note ? ' · Note: ' + esc(o.note) : ''}</p>
+      <div class="row"><span><span class="badge token">${esc(o.token || '—')}</span> <b>Pickup ${o.pickupTime ? fmtTime(o.pickupTime) : '—'}</b> · ${esc(o.code)}</span>
+        <span>${o.status === 'Pending' ? '<span class="badge new">NEW</span> ' : ''}<span class="badge">${esc(o.status === 'Completed' ? 'Collected' : o.status)}</span></span></div>
+      <p class="muted">${esc(o.name)}${o.classRoll ? ' · ' + esc(o.classRoll) : ''} · ${esc(o.phone)}${o.table ? ' · Table ' + o.table : ''} · Ordered ${new Date(o.createdAt).toLocaleString('en-IN')}${o.note ? ' · Note: ' + esc(o.note) : ''}</p>
       ${o.items.map(i => `<div class="line"><span>${esc(i.name)} × ${i.qty}</span><span>${rupees(i.lineTotal)}</span></div>`).join('')}
       <div class="line"><b>Total (incl. GST)</b><b>${rupees(o.total)}</b></div>
       <div class="toolbar" style="margin-top:10px">
-        ${['Pending','Preparing','Ready','Completed'].map(s =>
+        ${['Pending','Preparing','Ready','Collected'].map(s =>
           `<button class="btn small ${s === o.status ? '' : 'ghost'}" onclick="setStatus('${o.id}','${s}')">${s}</button>`).join('')}
       </div>
-    </div>`).join('') : '<p class="muted">No orders yet. When a customer scans a table QR and orders, it will appear here.</p>';
+    </div>`).join('') : '<p class="muted">No orders yet. When a student orders and picks a pickup time, it will appear here.</p>';
 }
 async function setStatus(id, status) {
   try { await api('/api/admin/orders/' + id, { method: 'PATCH', body: JSON.stringify({ status }) }); await loadOrders(); }
@@ -370,7 +398,7 @@ $('#genQr').onclick = () => {
   for (let t = 1; t <= n; t++) {
     const url = `${location.origin}/?table=${t}`;
     const card = document.createElement('div'); card.className = 'qrcard';
-    card.innerHTML = `<h3>ScanBite Café</h3><p><b>Table ${t}</b></p><p>Scan to view menu &amp; order</p><div class="qr"></div><a href="${url}">${url}</a>`;
+    card.innerHTML = `<h3>Canteen Queue Killer</h3><p><b>Skip the canteen queue!</b></p><p>Scan, order ahead, pick your pickup time</p><div class="qr"></div><a href="${url}">${url}</a>`;
     grid.appendChild(card);
     if (window.QRCode) new QRCode(card.querySelector('.qr'), { text: url, width: 160, height: 160 });
     else $('#qrMsg').innerHTML = '<span class="error">QR library could not load (no internet?). Use the links below each card with any free QR generator.</span>';
