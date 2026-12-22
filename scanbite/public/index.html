@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canteen Queue Killer — Order Ahead, Skip the Line</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{--bg:#fff8ec;--panel:#ffffff;--panel2:#fff3d6;--ink:#263238;--muted:#6b7a72;--green:#16a34a;--green2:#22c55e;--tomato:#ff5a3c;--orange:#ff9f1c;--line:#f0dfc0;--red:#e63946}
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
@@ -51,9 +50,6 @@ label.field{display:block;font-weight:700;font-size:14px}label.field select,labe
 .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;background:var(--green);color:#fff}
 .badge.new{background:var(--red);color:#fff}.badge.token{background:var(--orange);font-size:15px;padding:6px 16px}
 .muted{color:var(--muted)} .error{color:var(--red);font-weight:700} .ok{color:var(--green);font-weight:700}
-.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-.qrcard{background:#fff;color:var(--ink);border-radius:24px;padding:18px;text-align:center;border:3px dashed var(--orange)}
-.qrcard .qr{display:flex;justify-content:center;margin:10px 0}.qrcard a{color:var(--green);word-break:break-all;font-size:12px}
 .hidden{display:none!important}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 22px;border-radius:999px;font-weight:800;display:none;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 footer{text-align:center;color:var(--muted);padding:24px;border-top:2px solid var(--line);background:#fffdf7}
@@ -85,7 +81,6 @@ footer{text-align:center;color:var(--muted);padding:24px;border-top:2px solid va
   <button class="tab active" data-view="menu">Menu</button>
   <button class="tab" data-view="track">My Order</button>
   <button class="tab" data-view="admin">Admin Dashboard</button>
-  <button class="tab" data-view="qr">Canteen QR Codes</button>
 </nav>
 
 <main>
@@ -162,19 +157,6 @@ footer{text-align:center;color:var(--muted);padding:24px;border-top:2px solid va
     </div>
   </section>
 
-  <section id="view-qr" class="hidden">
-    <div class="panel no-print">
-      <h2>Canteen QR Codes</h2>
-      <p class="muted">Print these QR codes and paste them in classrooms and near the canteen (<span id="originText"></span>). Students scan, order ahead, and pick a pickup time.</p>
-      <div class="toolbar">
-        <label class="muted">Number of QR posters <input id="qrCount" type="number" value="6" min="1" max="50" style="width:80px"></label>
-        <button class="btn" id="genQr">Generate QR Codes</button>
-        <button class="btn ghost" onclick="window.print()">Print</button>
-      </div>
-      <p id="qrMsg"></p>
-    </div>
-    <div class="qrgrid" id="qrGrid"></div>
-  </section>
 </main>
 <footer>Canteen Queue Killer · Order ahead, skip the line · A ScanBite college project</footer>
 <div id="toast"></div>
@@ -199,7 +181,7 @@ pickupSelect2.onchange=()=>{pickupSelect.value=pickupSelect2.value;renderCart();
 
 function show(view) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
-  ['menu','track','admin','qr'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== view));
+  ['menu','track','admin'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== view));
   if (view === 'admin') initAdmin();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -391,19 +373,6 @@ $('#addItemForm').onsubmit = async (e) => {
   } catch (err) { $('#menuMsg').textContent = err.message; $('#menuMsg').className = 'error'; }
 };
 
-$('#originText').textContent = location.origin;
-$('#genQr').onclick = () => {
-  const n = Math.min(50, Math.max(1, parseInt($('#qrCount').value, 10) || 6));
-  const grid = $('#qrGrid'); grid.innerHTML = ''; $('#qrMsg').textContent = '';
-  for (let t = 1; t <= n; t++) {
-    const url = `${location.origin}/?table=${t}`;
-    const card = document.createElement('div'); card.className = 'qrcard';
-    card.innerHTML = `<h3>Canteen Queue Killer</h3><p><b>Skip the canteen queue!</b></p><p>Scan, order ahead, pick your pickup time</p><div class="qr"></div><a href="${url}">${url}</a>`;
-    grid.appendChild(card);
-    if (window.QRCode) new QRCode(card.querySelector('.qr'), { text: url, width: 160, height: 160 });
-    else $('#qrMsg').innerHTML = '<span class="error">QR library could not load (no internet?). Use the links below each card with any free QR generator.</span>';
-  }
-};
 
 loadMenu().catch(err => { $('#menuGrid').innerHTML = `<p class="error">${esc(err.message)}</p>`; });
 </script>
